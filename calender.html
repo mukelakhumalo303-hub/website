@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar with Inline Event Update, Deletion, and Highlighter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --primary-clr: #b38add;
+            --highlight-clr: rgba(255, 255, 0, 0.5); /* Highlight color */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: whitesmoke;
+        }
+
+        .container {
+            width: 1200px;
+            margin: 20px;
+            padding: 20px;
+            color: antiquewhite;
+            border-radius: 10px;
+            background-color: #373c4f;
+        }
+
+        .calendar {
+            position: relative;
+            width: 100%;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            color: grey;
+            border-radius: 5px;
+            background-color: antiquewhite;
+            overflow: hidden;
+        }
+
+        .calendar .month {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            background-color: #4a4e63;
+        }
+
+        .calendar .month .prev,
+        .calendar .month .next {
+            cursor: pointer;
+            color: lightgrey;
+        }
+
+        .calendar .month .prev:hover,
+        .calendar .month .next:hover {
+            color: var(--primary-clr);
+        }
+
+        .calendar .weekdays {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            background-color: #4a4e63;
+        }
+
+        .calendar .weekdays div {
+            width: 14.28%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: lightgrey;
+        }
+
+        .calendar .days {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 1rem;
+            font-weight: 500;
+            background-color: #fff;
+        }
+
+        .calendar .days .day {
+            width: 14.28%;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--primary-clr);
+            border: 1px solid #f5f5f5;
+            transition: background-color 0.3s ease;
+        }
+
+        .calendar .days .day:not(.prev-date, .next-date):hover {
+            color: #fff;
+            background-color: var(--primary-clr);
+        }
+
+        .calendar .days .prev-date,
+        .calendar .days .next-date {
+            color: grey;
+        }
+
+        .calendar .days .active {
+            position: relative;
+            font-size: 2rem;
+            color: #fff;
+            background-color: blueviolet;
+        }
+
+        .calendar .days .highlighted {
+            background-color: var(--highlight-clr); /* Highlight style */
+            color: #000; /* Change text color for visibility */
+        }
+
+        .calendar .goto-today {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: #4a4e63;
+            color: #fff;
+        }
+
+        .calendar .goto-today .goto {
+            display: flex;
+            align-items: center;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--primary-clr);
+        }
+
+        .calendar .goto-today .goto input {
+            width: 100px;
+            height: 30px;
+            outline: none;
+            border: none;
+            padding: 0 10px;
+            color: var(--primary-clr);
+            background-color: transparent;
+        }
+
+        .calendar .goto-today button {
+            padding: 5px 10px;
+            border: 1px solid var(--primary-clr);
+            border-radius: 5px;
+            background-color: transparent;
+            cursor: pointer;
+        }
+
+        .calendar .goto-today button:hover {
+            color: #fff;
+            background-color: var(--primary-clr);
+        }
+
+        .event {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .event .delete-button {
+            background: none;
+            border: none;
+            color: red;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .event .update-button {
+            background: none;
+            border: none;
+            color: blue;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .update-input {
+            width: 60%;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .event-title {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="calendar">
+        <div class="month">
+            <i class="fas fa-angle-left prev"></i>
+            <div class="date">May 2024</div>
+            <i class="fas fa-angle-right next"></i>
+        </div>
+        <div class="weekdays">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+        <div class="days">
+            <!-- Days will be dynamically generated here using JavaScript -->
+        </div>
+        <div class="goto-today">
+            <div class="goto">
+                <input type="text" placeholder="mm/yyyy" class="date-input">
+                <button class="goto-button">Go</button>
+            </div>
+            <button class="today-button">Today</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const dateElement = document.querySelector(".date");
+        const daysElement = document.querySelector(".days");
+        const todayButton = document.querySelector(".today-button");
+        const dateInput = document.querySelector(".goto-today .date-input");
+        const prevButton = document.querySelector(".month .prev");
+        const nextButton = document.querySelector(".month .next");
+
+        let currentDate = new Date();
+        let events = {}; // Store events by date
+        let highlightedDay = null; // Track highlighted day
+
+        function renderCalendar() {
+            const month = currentDate.getMonth();
+            const year = currentDate.getFullYear();
+
+            // Update month title
+            dateElement.innerText = currentDate.toLocaleString("default", { month: "long", year: "numeric" });
+
+            // Clear previous days
+            daysElement.innerHTML = "";
+
+            // Calculate first day of the month
+            const firstDayOfMonth = new Date(year, month, 1);
+            const lastDayOfMonth = new Date(year, month + 1, 0);
+            const daysInMonth = lastDayOfMonth.getDate();
+            const firstDayIndex = firstDayOfMonth.getDay();
+
+            // Fill the days before the first day of the month
+            for (let i = 0; i < firstDayIndex; i++) {
+                const day = document.createElement("div");
+                day.classList.add("day", "prev-date");
+                daysElement.appendChild(day);
+            }
+
+            // Fill the days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement("div");
+                dayElement.classList.add("day");
+                dayElement.innerText = day;
+
+                // Add event listener to open modal
+                dayElement.addEventListener("click", () => {
+                    openEventModal(year, month, day);
+                    highlightDay(dayElement);
+                });
+
+                // Check if the day has events
+                const eventDate = new Date(year, month, day).toDateString();
+                if (events[eventDate]) {
+                    const eventTitles = events[eventDate].map(event => {
+                        return `
+                            <div class="event">
+                                <span class="event-title">${event}</span>
+                                <input type="text" class="update-input" value="${event}" />
+                                <button class="update-button" onclick="updateEvent('${eventDate}', '${event}')">Update</button>
+                                <button class="delete-button" onclick="deleteEvent('${eventDate}', '${event}')">Delete</button>
+                            </div>
+                        `;
+                    }).join("");
+                    dayElement.innerHTML += `<div>${eventTitles}</div>`;
+                }
+
+                // Highlight the selected day
+                if (highlightedDay && highlightedDay.getDate() === day && highlightedDay.getMonth() === month && highlightedDay.getFullYear() === year) {
+                    dayElement.classList.add("highlighted");
+                }
+
+                daysElement.appendChild(dayElement);
+            }
+        }
+
+        function openEventModal(year, month, day) {
+            const eventTitle = prompt("Enter Event Title:");
+            if (eventTitle) {
+                const eventDate = new Date(year, month, day).toDateString();
+                if (!events[eventDate]) {
+                    events[eventDate] = [];
+                }
+                events[eventDate].push(eventTitle);
+                renderCalendar();
+            }
+        }
+
+        function highlightDay(dayElement) {
+            const previouslyHighlighted = daysElement.querySelector(".highlighted");
+            if (previouslyHighlighted) {
+                previouslyHighlighted.classList.remove("highlighted");
+            }
+            dayElement.classList.add("highlighted");
+            highlightedDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayElement.innerText);
+        }
+
+        window.updateEvent = function (date, oldTitle) {
+            const newTitle = prompt("Update Event Title:", oldTitle);
+            if (newTitle) {
+                events[date] = events[date].map(event => (event === oldTitle ? newTitle : event));
+                renderCalendar();
+            }
+        };
+
+        window.deleteEvent = function (date, eventTitle) {
+            events[date] = events[date].filter(event => event !== eventTitle);
+            if (events[date].length === 0) {
+                delete events[date];
+            }
+            renderCalendar();
+        };
+
+        prevButton.addEventListener("click", () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextButton.addEventListener("click", () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        todayButton.addEventListener("click", () => {
+            currentDate = new Date();
+            highlightedDay = null; // Reset highlight
+            renderCalendar();
+        });
+
+        document.querySelector(".goto-today .goto-button").addEventListener("click", () => {
+            const inputDate = dateInput.value.split("/");
+            const month = parseInt(inputDate[0]) - 1; // Month is 0-indexed
+            const year = parseInt(inputDate[1]);
+            if (!isNaN(month) && !isNaN(year)) {
+                currentDate = new Date(year, month);
+                highlightedDay = null; // Reset highlight
+                renderCalendar();
+            }
+        });
+
+        renderCalendar();
+    });
+</script>
+
+</body>
+</html>

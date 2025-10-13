@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset = "utf-8"> 
+        <meta name = "viewpoint" content="width=device-width, initail-scale=1">
+        <title>Planner</title>
+        <style>
+         /* style.css */
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-color: #f4f4f4;
+}
+
+#calendar {
+    width: 350px;
+    border: 1px solid #ddd;
+    box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+}
+
+.month {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background-color: #333;
+    color: white;
+}
+
+.month span {
+    cursor: pointer;
+}
+
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 10px;
+}
+
+.days div {
+    padding: 10px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.days div:hover {
+    background-color: #f4f4f4;
+}
+
+/* Notification styles */
+.notification {
+    visibility: hidden;
+    min-width: 250px;
+    margin-left: -125px;
+    background-color: #333;
+    color: white;
+    text-align: center;
+    border-radius: 5px;
+    padding: 15px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+    font-size: 17px;
+    opacity: 0;
+    transition: opacity 0.6s, visibility 0s 0.6s;
+}
+
+.notification.show {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.6s;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 5px;
+    width: 300px;
+}
+
+.modal-content h2 {
+    margin: 0;
+    margin-bottom: 15px;
+}
+
+.modal-content textarea {
+    width: 100%;
+    height: 100px;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+} 
+
+.close {
+    color: red;
+    float: right;
+    cursor: pointer;
+}
+
+ </style>
+    </head>
+     <body>
+
+    <!-- Calendar -->
+    <div id="calendar">
+        <div class="month">
+            <span id="prev">&#10094;</span>
+            <span id="month"></span>
+            <span id="next">&#10095;</span>
+        </div>
+        <div class="days" id="days"></div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Set Reminder for <span id="selectedDate"></span></h2>
+            <textarea id="reminderText" placeholder="Enter your reminder..."></textarea>
+            <button id="setReminderBtn">Set Reminder</button>
+        </div>
+    </div>
+
+    <script>
+         // script.js
+const monthNames = ["January", "February", "March", "April", "May", "June", 
+                    "July", "August", "September", "October", "November", "December"];
+
+let currentDate = new Date();
+let currentMonth = currentDate.getMonth();
+let currentYear = currentDate.getFullYear();
+
+// Reminders storage (for simplicity, you can also use localStorage)
+let reminders = {};
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderCalendar();
+    checkReminders();
+
+    document.getElementById('prev').addEventListener('click', () => changeMonth(-1));
+    document.getElementById('next').addEventListener('click', () => changeMonth(1));
+
+    // Modal and reminder events
+    let modal = document.getElementById('reminderModal');
+    let closeBtn = document.querySelector('.close');
+    let setReminderBtn = document.getElementById('setReminderBtn');
+
+    closeBtn.onclick = () => modal.style.display = 'none';
+    window.onclick = (event) => { if (event.target == modal) modal.style.display = 'none'; };
+
+    setReminderBtn.onclick = () => {
+        let selectedDate = document.getElementById('selectedDate').innerText;
+        let reminderText = document.getElementById('reminderText').value;
+        if (reminderText) {
+            reminders[selectedDate] = reminderText;
+            modal.style.display = 'none';
+            document.getElementById('reminderText').value = ''; // Clear the textarea
+        }
+    };
+});
+
+function renderCalendar() {
+    let daysContainer = document.getElementById('days');
+    daysContainer.innerHTML = "";
+
+    document.getElementById('month').innerText = `${monthNames[currentMonth]} ${currentYear}`;
+
+    let firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        let emptyCell = document.createElement('div');
+        daysContainer.appendChild(emptyCell);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        let dayCell = document.createElement('div');
+        dayCell.innerText = day;
+        dayCell.addEventListener('click', () => openReminderModal(day));
+        daysContainer.appendChild(dayCell);
+    }
+}
+
+function changeMonth(direction) {
+    currentMonth += direction;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear -= 1;
+    } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear += 1;
+    }
+    renderCalendar();
+    checkReminders();
+}
+
+function openReminderModal(day) {
+    let modal = document.getElementById('reminderModal');
+    let selectedDate = `${monthNames[currentMonth]} ${day}, ${currentYear}`;
+    document.getElementById('selectedDate').innerText = selectedDate;
+
+    modal.style.display = 'flex';
+}
+
+function checkReminders() {
+    let today = `${monthNames[currentDate.getMonth()]} ${currentDate.getDate()}, ${currentDate.getFullYear()}`;
+    if (reminders[today]) {
+        showNotification(reminders[today]);
+    }
+}
+
+function showNotification(message) {
+    let notification = document.getElementById('notification');
+    notification.innerText = message;
+    notification.classList.add('show');
+
+    setTimeout(() => {
+        notification.classList.remove('show');
+    }, 3000);
+}
+
+    </script>
+</body>
+</html>

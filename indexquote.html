@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Quote Generator</title>
+    <style>
+     body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f0f0;
+}
+
+.container {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 80%;
+    max-width: 600px;
+    text-align: center;
+}
+
+.quote-container {
+    margin-bottom: 20px;
+}
+
+.quote {
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.author {
+    font-style: italic;
+}
+
+.button-container {
+    display: flex;
+    justify-content: space-around;
+}
+
+.btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}   
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="quote-container">
+            <p class="quote" id="quoteText">Loading quote...</p>
+            <p class="author" id="authorName"></p>
+        </div>
+        <div class="button-container">
+            <button class="btn" id="newQuoteBtn">New Quote</button>
+            <button class="btn" id="copyBtn">Copy Quote</button>
+            <button class="btn" id="soundBtn">Read Aloud</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const quoteText = document.getElementById('quoteText');
+    const authorName = document.getElementById('authorName');
+    const newQuoteBtn = document.getElementById('newQuoteBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const soundBtn = document.getElementById('soundBtn');
+
+    // Function to fetch a random quote from an API
+    function fetchQuote() {
+        quoteText.textContent = "Loading quote...";
+        authorName.textContent = "";
+
+        fetch("https://api.quotable.io/quotes/random?maxLength=50").then(response => response.json()).then(data => {
+            if (data && data.content && data.author) {
+                quoteText.textContent = data.content;
+                authorName.textContent = `- ${data.author}`;
+            } else {
+                quoteText.textContent = data.content;
+                authorName.textContent = `- ${data.author}`;
+            }
+            })
+            .catch(error => {
+                console.error('Error fetching quote:', error);
+                quoteText.textContent = "Failed to fetch the quote. Please try again later.";
+            });
+    }
+
+    // Event listener for new quote button
+    newQuoteBtn.addEventListener('click', fetchQuote);
+
+    // Event listener for copy quote button
+    copyBtn.addEventListener('click', function() {
+        const textToCopy = `${quoteText.textContent} ${authorName.textContent}`;
+        navigator.clipboard.writeText(textToCopy)
+            .then(() => {
+                alert('Quote copied to clipboard!');
+            })
+            .catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy quote.');
+            });
+    });
+
+    // Event listener for read aloud button
+    soundBtn.addEventListener('click', function() {
+        const utterance = new SpeechSynthesisUtterance(`${quoteText.textContent} by ${authorName.textContent}`);
+        speechSynthesis.speak(utterance);
+    });
+
+    // Initial quote fetch when the page loads
+    fetchQuote();
+});
+    </script>
+</body>
+</html>

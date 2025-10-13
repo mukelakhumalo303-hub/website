@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quote Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: thistle;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background-color: cadetblue;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(146, 22, 22, 0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #quoteDisplay {
+            margin-bottom: 20px;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #quoteText {
+            font-size: 24px;
+            font-style: italic;
+        }
+
+        #author {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #newQuoteBtn {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        #newQuoteBtn:hover {
+            background-color: #0056b3;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .links a {
+            color: white;
+            background-color: #333;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .links a:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quote Generator</h1>
+        <div id="quoteDisplay">
+            <p id="quoteText"></p>
+            <p id="author"></p>
+        </div>
+        <button id="newQuoteBtn" aria-label="Generate a new quote">New Quote</button>
+    </div>
+    <footer>
+        <div class="links">
+            <a href="https://www.youtube.com/watch?v=IIDrG9J4I_8">Motivation Video</a>
+            <a href="https://www.youtube.com/watch?v=AbtpZvC8aT4">Discipline Video</a>
+            <a href="https://www.youtube.com/results?search_query=prince+ea">Prince Ea</a>
+            <a href="https://www.youtube.com/watch?v=-moW9jvvMr4">Breaking Bad Habits</a>
+            <a href="https://www.youtube.com/@TED">TED Talks</a>
+            <a href="https://www.youtube.com/watch?v=KE2XMuDV634">Growth Mindset</a>
+            <a href="https://www.youtube.com/watch?v=hlMgj6XrjFA">More on Discipline</a>
+            <a href="https://www.youtube.com/watch?v=uGmAnAHLpbs">You're Not a Failure</a>
+        </div>
+                     <p>     Make sure you subcribe to their channels to get more content </p>
+    </footer>
+
+    <script>
+        const quotes = [
+            { quote: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { quote: "In the end, it's not the years in your life that count. It's the life in your years.", author: "Abraham Lincoln" },
+            { quote: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+            { quote: "You're never a loser until you quit trying.", author: "Mike Ditka" },
+            { quote: "A prudent question is one half of wisdom.", author: "Francis Bacon" },
+            { quote: "As you think, so shall you become.", author: "Bruce Lee" },
+            { quote: "If you fell down yesterday, stand up today.", author: "H. G. Wells" },
+            { quote: "A goal is a dream with a deadline.", author: "Napoleon Hill" },
+            { quote: "Always be smarter than the people who hire you.", author: "Lena Horne" },
+            { quote: "Success is where preparation and opportunity meet.", author: "Bobby Unser" },
+            { quote: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+            { quote: "A friendship founded on business is better than a business founded on friendship.", author: "John Locke" },
+            { quote: "All great achievements require time.", author: "Maya Angelou" },
+            { quote: "Change your life today. Don't gamble on the future, act now, without delay.", author: "Simone de Beauvoir" },
+            { quote: "As a cure for worrying, work is better than whisky.", author: "Thomas Edison" },
+            { quote: "I can't believe that God put us on this earth to be ordinary", author: "Lou Holtz" },
+            { quote: "Make sure you pull your socks up because this is your future we are talking about", author: "Mukela Khumalo" },
+            { quote: "You don't have to be great to get started, but you have to get started to be great.", author: "Les Brown"}
+        ];
+
+        function generateQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            const randomQuote = quotes[randomIndex];
+            
+            document.getElementById('quoteText').textContent = randomQuote.quote;
+            document.getElementById('author').textContent = `- ${randomQuote.author}`;
+            localStorage.setItem('lastQuote', JSON.stringify(randomQuote));
+            showNotification(randomQuote);
+        }
+
+        function showNotification(quote) {
+            if (Notification.permisson == "granted") {
+                new Notification("New Quote!", {
+                    body:`"${quote.quote}" \n- ${quote.author}`,
+                });
+            }else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                   if (permission === "granted") {
+                    new Notification("New Quote!", {
+                        body: `"${quote.quote}" \n- ${quote.author}`
+                    });
+                   }
+                });
+            }
+        }
+
+        document.getElementById('newQuoteBtn').addEventListener('click', () => {
+            document.getElementById('quoteDisplay').style.opacity = 0;
+            setTimeout(() => {
+                generateQuote();
+                document.getElementById('quoteDisplay').style.opacity = 1;
+            }, 300);
+        });
+
+        // Load the last quote from localStorage if available
+        window.addEventListener('load', () => {
+            const lastQuote = JSON.parse(localStorage.getItem('lastQuote'));
+            if (lastQuote) {
+                document.getElementById('quoteText').textContent = lastQuote.quote;
+                document.getElementById('author').textContent = `- ${lastQuote.author}`;
+            } else {
+                generateQuote();
+            }
+        });
+    </script>
+</body>
+</html>
